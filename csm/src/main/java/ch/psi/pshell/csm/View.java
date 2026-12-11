@@ -32,16 +32,16 @@ public class View extends ch.psi.pshell.app.MainFrame {
         panelCameras.setUrl(App.getCameraServer());
         panelPipelines.setUrl(App.getPipelineServer());       
         panelDataBuffer.setUrl(App.getPipelineServer());          
+        panelForwarding.setUrl(App.getCameraServer());          
         panelUserScripts.setUrl(App.getPipelineServer());       
         backgroundPanel.setUrl(App.getPipelineServer(), App.getCameraServer());
         
-        if (App.getDataBufferSourcesRepo().isBlank()  && App.getImageBufferSourcesRepo().isBlank()){
-            tabPane.removeTabAt(tabPane.indexOfTab("DataBuffer"));
-        } else if (App.getDataBufferSourcesRepo().isBlank()){
-            dataBufferPane.removeTabAt(0);
-        } else if (App.getImageBufferSourcesRepo().isBlank()){
+        if (App.getImageBufferSourcesRepo().isBlank()){
             dataBufferPane.removeTabAt(1);
         }
+        if (App.getDataBufferSourcesRepo().isBlank()){
+            dataBufferPane.removeTabAt(0);
+        } 
     }
     
     /**
@@ -116,6 +116,7 @@ public class View extends ch.psi.pshell.app.MainFrame {
         dataBufferPane = new javax.swing.JTabbedPane();
         panelDataBuffer = new ch.psi.pshell.csm.DataBufferPanel();
         panelImageBuffer = new ch.psi.pshell.csm.ImageBufferConfigPanel();
+        panelForwarding = new ch.psi.pshell.csm.ForwardingPanel();
         jPanel4 = new javax.swing.JPanel();
         loggerPanel = new ch.psi.pshell.swing.LoggerPanel();
 
@@ -155,6 +156,7 @@ public class View extends ch.psi.pshell.app.MainFrame {
 
         dataBufferPane.addTab("Reconnection", panelDataBuffer);
         dataBufferPane.addTab("ImageBuffer Config", panelImageBuffer);
+        dataBufferPane.addTab("Camera Forwarding", panelForwarding);
 
         tabPane.addTab("DataBuffer", dataBufferPane);
 
@@ -202,6 +204,7 @@ public class View extends ch.psi.pshell.app.MainFrame {
     private ch.psi.pshell.swing.LoggerPanel loggerPanel;
     private ch.psi.pshell.csm.PanelServer panelCameras;
     private ch.psi.pshell.csm.DataBufferPanel panelDataBuffer;
+    private ch.psi.pshell.csm.ForwardingPanel panelForwarding;
     private ch.psi.pshell.csm.ImageBufferConfigPanel panelImageBuffer;
     private ch.psi.pshell.csm.PanelServer panelPipelines;
     private ch.psi.pshell.csm.PanelUserScripts panelUserScripts;

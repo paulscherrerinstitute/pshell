@@ -127,6 +127,14 @@ public abstract class InstanceManagerClient extends CamServerClient {
         return (Map<String, List<String>>) map.get("groups");
     }
 
+    public Map<String, Map<String, Object>> getForwarding() throws IOException {
+        WebTarget resource = client.target(prefix + "/forwarding");
+        String json = resource.request().accept(MediaType.TEXT_HTML).get(String.class);
+        Map<String, Object> map = (Map) EncoderJson.decode(json, Map.class);
+        checkReturn(map);
+        return (Map<String, Map<String, Object>>) map.get("forwarding");
+    }
+    
     /**
      * Get the stream address.
      */
