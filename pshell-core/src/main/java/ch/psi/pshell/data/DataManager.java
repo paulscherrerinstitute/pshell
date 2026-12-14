@@ -972,7 +972,7 @@ public class DataManager extends ch.psi.pshell.data.DataStore {
             if (attrs.containsKey(Layout.ATTR_PLOT_TYPES)) {
                 HashMap types = new HashMap();
                 for (String token : ((String) attrs.get(Layout.ATTR_PLOT_TYPES)).split(Layout.ATTR_PLOT_TYPES_SEPARATOR)) {
-                    String[] aux = token.split("=");
+                    String[] aux = token.split("=", 2);
                     types.put(aux[0], aux[1]);
                 }
                 ret.setPlotTypes(types);

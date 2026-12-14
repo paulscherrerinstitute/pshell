@@ -611,14 +611,7 @@ public class IO {
     }
 
     public static void copy(String fromFileName, String toFileName) throws IOException {
-        try (FileChannel ic = new FileInputStream(fromFileName).getChannel(); FileChannel oc = new FileOutputStream(toFileName).getChannel();) {
-            // Faster but may fail for big remote files
-            ic.transferTo(0, ic.size(), oc);
-        } catch (IOException ex) {
-            try (InputStream in = new FileInputStream(new File(fromFileName)); OutputStream out = new FileOutputStream(new File(toFileName));) {
-                copy(in, out);
-            }
-        }
+        Files.copy(new File(fromFileName).toPath(), new File(toFileName).toPath());
         new File(toFileName).setLastModified(new File(fromFileName).lastModified());
     }
 
@@ -709,7 +702,7 @@ public class IO {
     }
 
     public static long getLastModifiedTime(String fileName) throws IOException {
-        return getCreation(new File(fileName));
+        return getLastModifiedTime(new File(fileName));
     }
     
     public static long getLastModifiedTime(File file) throws IOException {

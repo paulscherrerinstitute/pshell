@@ -71,7 +71,5 @@ Starting with version 2, PShell os organized in sub-projects, with indifidual bu
 
 # Help
 
-[PShell Help Contents](./workbench/src/main/assembly/help/) are also available in the application, menu "Help".
-
-
+[PShell Help Contents](./pshell-workbench/src/main/assembly/help/) are also available in the application, menu "Help".
 

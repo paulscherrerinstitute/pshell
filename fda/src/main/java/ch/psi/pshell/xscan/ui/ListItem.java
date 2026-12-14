@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
@@ -339,12 +340,11 @@ public class ListItem extends javax.swing.JPanel implements Transferable {
     }
 
     @Override
-    public Object getTransferData(DataFlavor flavor) {
+    public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
         if (flavor.equals(this.flavor)) {
             return (this);
         }
-        return null;
-
+        throw new UnsupportedFlavorException(flavor);
     }
 
     @Override

@@ -4,6 +4,7 @@ import ch.psi.pshell.utils.Arr;
 import java.awt.Image;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.TransferHandler;
@@ -29,7 +30,7 @@ public class ImageTransferHandler extends TransferHandler implements Transferabl
     }
 
     @Override
-    public Object getTransferData(DataFlavor flavor) {
+    public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
         if (isDataFlavorSupported(flavor)) {
             if (flavor.equals(DataFlavor.imageFlavor)) {
                 return image;
@@ -37,7 +38,7 @@ public class ImageTransferHandler extends TransferHandler implements Transferabl
                 return text;
             }
         }
-        return null;
+        throw new UnsupportedFlavorException(flavor);
     }
 
     @Override

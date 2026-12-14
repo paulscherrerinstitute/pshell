@@ -207,6 +207,94 @@ subprojects {
             link(sys_bin + app_name, sys_bin + bin_file_name) 
         }
         createPublishingTask(project)
+
+        project.tasks.register('publishToGitea') {
+            group = 'publishing'
+            description = "Publishes ${project.name} RPM to Gitea"
+            dependsOn project.tasks.named('rpm')
+            doLast {
+                def giteaUser = project.providers.gradleProperty('giteaUser')
+                    .orElse(project.providers.environmentVariable('GITEA_USER'))
+                    .getOrNull()
+
+                def giteaToken = project.providers.gradleProperty('giteaToken')
+                    .orElse(project.providers.environmentVariable('GITEA_TOKEN'))
+                    .getOrNull()
+
+                def repositoryUrl = providers.gradleProperty('giteaRepoUrl')
+                    .orElse(providers.environmentVariable('GITEA_REPO_URL'))
+                    .get()
+
+                if (!giteaUser || !giteaToken || !repositoryUrl) {
+                    throw new GradleException(
+                        'Configure giteaUser and giteaToken and repositoryUrl in ' +
+                        '~/.gradle/gradle.properties or set GITEA_USER, ' +
+                        'GITEA_TOKEN and GITEA_REPO_URL environment variables.'
+                    )
+                }
+                def rpmFile = project.tasks.named('rpm')
+                    .get().archiveFile.get().asFile
+
+                if (!rpmFile.isFile()) {
+                    throw new GradleException(
+                        "RPM file not found: ${rpmFile}"
+                    )
+                }
+
+                def credentials = "${giteaUser}:${giteaToken}"
+                def authHeader = 'Basic ' +
+                    java.util.Base64.encoder.encodeToString(
+                        credentials.getBytes(
+                            java.nio.charset.StandardCharsets.UTF_8
+                        )
+                    )
+
+                logger.lifecycle(
+                    "Publishing ${rpmFile.name} to Gitea..."
+                )
+                println (credentials)
+                def connection = new URL(repositoryUrl).openConnection()
+                connection.setRequestMethod('PUT')
+                connection.setDoOutput(true)
+                connection.setConnectTimeout(15000)
+                connection.setReadTimeout(120000)
+                connection.setRequestProperty(
+                    'Authorization', authHeader
+                )
+                connection.setRequestProperty(
+                    'Content-Type', 'application/octet-stream'
+                )
+                connection.setFixedLengthStreamingMode(rpmFile.length())
+
+                try {
+                    rpmFile.withInputStream { input ->
+                        connection.outputStream.withCloseable { output ->
+                            input.transferTo(output)
+                        }
+                    }
+
+                    def status = connection.responseCode
+
+                    if (status != 201) {
+                        def errorStream = connection.errorStream
+                        def response = errorStream != null
+                            ? errorStream.getText('UTF-8')
+                            : connection.responseMessage
+
+                        throw new GradleException(
+                            "Failed to publish ${rpmFile.name}: " +
+                            "HTTP ${status}: ${response}"
+                        )
+                    }
+
+                    logger.lifecycle(
+                        "Successfully published ${rpmFile.name} to Gitea."
+                    )
+                } finally {
+                    connection.disconnect()
+                }
+            }
+        }
     }    
     
     ext.createPublishingTask = { Project project ->
@@ -458,4 +546,14 @@ afterEvaluate {
             }
         }
     }
+    tasks.register('publishRpmsToGitea') {
+        group = 'publishing'
+        description = 'Publishes all application RPMs to Gitea'
+        subprojects.each { subproj ->
+            if (subproj.hasProperty('mainClass')) {
+                dependsOn("${subproj.path}:publishRpmToGitea")
+            }
+        }
+    }
 }
+

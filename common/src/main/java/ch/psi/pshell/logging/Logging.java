@@ -39,7 +39,7 @@ public class Logging {
     
     final FilePermissions filePermissions;
     FileHandler logFile;
-    public static final String ROOT_LOGGER = "ch.psi";
+    public static final Logger ROOT_LOGGER = Logger.getLogger("ch.psi");
     public static final String FILE_SEPARATOR = " - ";
 
     public static int LAST_LOGS_SIZE = 100;
@@ -80,12 +80,12 @@ public class Logging {
 
     public static void setLevel(Level level) {
         if (level != null) {
-            Logger.getLogger(ROOT_LOGGER).setLevel(level);
+            ROOT_LOGGER.setLevel(level);
         }
     }
 
     public static Level getLevel() {
-        return Logger.getLogger(ROOT_LOGGER).getLevel();
+        return ROOT_LOGGER.getLevel();
     }
 
     public static final Formatter formatter = new Formatter() {
@@ -235,13 +235,13 @@ public class Logging {
 
     //TODO: Understand why not using ROOT_LOGGER
     public static void addHandler(Handler handler) {
-        if (!Arr.contains(Logger.getLogger(ROOT_LOGGER).getHandlers(), handler)) {
-            Logger.getLogger(ROOT_LOGGER).addHandler(handler);
+        if (!Arr.contains(ROOT_LOGGER.getHandlers(), handler)) {
+            ROOT_LOGGER.addHandler(handler);
         }
     }
 
     public static void removeHandler(Handler handler) {
-        Logger.getLogger(ROOT_LOGGER).removeHandler(handler);
+        ROOT_LOGGER.removeHandler(handler);
     }
 
     public List<String[]> getLastLogs() {

@@ -21,9 +21,9 @@ public class ExtensionFileFilter extends FileFilter {
         } else {
             this.description = description;
         }
-        this.extensions = (String[]) extensions.clone();
-        for (int i = 0, n = extensions.length; i < n; i++) {
-            extensions[i] = extensions[i].toLowerCase();
+        this.extensions = new String[extensions.length];
+        for (int i = 0; i < extensions.length; i++) {
+            this.extensions[i] = extensions[i].toLowerCase();
         }
     }
 

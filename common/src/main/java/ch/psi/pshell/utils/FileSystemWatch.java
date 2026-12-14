@@ -56,10 +56,10 @@ public class FileSystemWatch implements AutoCloseable {
                             kinds.add(StandardWatchEventKinds.ENTRY_CREATE);
                         }
                         if (delete) {
-                            kinds.add(StandardWatchEventKinds.ENTRY_CREATE);
+                            kinds.add(StandardWatchEventKinds.ENTRY_DELETE);
                         }
                         if (modify) {
-                            kinds.add(StandardWatchEventKinds.ENTRY_CREATE);
+                            kinds.add(StandardWatchEventKinds.ENTRY_MODIFY);
                         }
                         Paths.get(path).register(watchService, kinds.toArray(new WatchEvent.Kind[0]));
                         registered = true;

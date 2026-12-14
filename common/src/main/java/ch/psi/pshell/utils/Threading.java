@@ -132,6 +132,8 @@ public class Threading {
         Runnable timer = new Runnable() {
             @Override
             public void run() {
+                final long interval_ms = ((timeUnit!=TimeUnit.MILLISECONDS) && (interval >= 0)) ?
+                        timeUnit.convert(interval, TimeUnit.MILLISECONDS) : interval;
                 if (!scheduler.isShutdown()) {
                     Chrono chrono = new Chrono();
                     try {
@@ -139,9 +141,9 @@ public class Threading {
                     } catch (Exception ex) {
                         Logger.getLogger(Threading.class.getName()).fine("Exception in scheduler thead " + Thread.currentThread().getName() + ": " + ex.getMessage());
                     }
-                    if (interval >= 0) {
+                    if (interval_ms >= 0) {
                         if (!scheduler.isShutdown() && !Thread.currentThread().isInterrupted()) {
-                            scheduler.schedule(this, Math.max(0, interval - chrono.getEllapsed()), timeUnit);
+                            scheduler.schedule(this, Math.max(0, interval_ms - chrono.getEllapsed()), TimeUnit.MILLISECONDS);
                         }
                     }
                 }
@@ -158,7 +160,7 @@ public class Threading {
 
     public static class VisibleCompletableFuture<T> extends CompletableFuture<T> {
 
-        private Thread runningThread;
+        private volatile Thread runningThread;
         final Object lock = new Object();
 
         void setRunningThread() {
@@ -188,7 +190,9 @@ public class Threading {
         public void interrupt(){
             try {
                 Thread runningThread = waitRunningThread(3000);
-                runningThread.interrupt();
+                if ((runningThread != null)  &&  !isDone()){
+                    runningThread.interrupt();
+                }
             } catch (Exception ex) {
             }            
         }

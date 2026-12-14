@@ -4,6 +4,7 @@ import ch.psi.pshell.utils.Arr;
 import ch.psi.pshell.utils.Convert;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.File;
 import java.util.List;
 import javax.swing.JComponent;
@@ -31,7 +32,7 @@ public class FileTransferHandler extends TransferHandler implements Transferable
     }
 
     @Override
-    public Object getTransferData(DataFlavor flavor) {
+    public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
         if (isDataFlavorSupported(flavor)) {
             if (flavor.equals(DataFlavor.javaFileListFlavor)) {
                 return files;
@@ -39,7 +40,7 @@ public class FileTransferHandler extends TransferHandler implements Transferable
                 return String.join(", ", Convert.toStringArray(files));
             }
         }
-        return null;
+        throw new UnsupportedFlavorException(flavor);
     }
 
     @Override

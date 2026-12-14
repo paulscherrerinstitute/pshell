@@ -291,25 +291,12 @@ public class Sys {
         }
     }
 
-    public static int getPid(Process p) {
+    public static long getPid(Process p) {
         try {
-            if (p.getClass().getName().equals("java.lang.UNIXProcess")) {
-                Field f = p.getClass().getDeclaredField("pid");
-                f.setAccessible(true);
-                return f.getInt(p);
-            } else if (p.getClass().getName().equals("java.lang.Win32Process")
-                    || p.getClass().getName().equals("java.lang.ProcessImpl")) {
-                Field f = p.getClass().getDeclaredField("handle");
-                f.setAccessible(true);
-                long handle = f.getLong(p);
-
-                Windows.Kernel32 kernel = Windows.Kernel32.INSTANCE;
-                return kernel.GetProcessId((int) handle);
-            }
+            return p.pid();
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            return -1;
         }
-        return -1;
     }    
     
     public static int getUid() {
@@ -347,7 +334,7 @@ public class Sys {
             return -1;
         }
 
-        return Posix.geteuid();
+        return Posix.getegid();
     }       
 
     public static int setGid(int gid) {
@@ -362,14 +349,14 @@ public class Sys {
             return -1;
         }
 
-        return Posix.geteuid();
+        return Posix.getegid();
     }       
 
     public static int setEgid(int gid) {
         if (isWindows()) {
             return -1;
         }
-        return Posix.setgid(gid);
+        return Posix.setegid(gid);
     }    
 
     public static int setUmask(int umask) {

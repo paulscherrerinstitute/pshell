@@ -124,10 +124,11 @@ public class EventBus extends ObservableBase<EventBusListener> implements AutoCl
         try {                    
             if (es != null) {
                 es.shutdownNow();
-                Thread thread = threads.get(es);
+                Thread thread = threads.remove(es);
                 if (thread != null){
                     Threading.stop(thread, true, 3000);
                 }
+                executors.remove(es);
             }            
         } catch (Exception e) {
         }   

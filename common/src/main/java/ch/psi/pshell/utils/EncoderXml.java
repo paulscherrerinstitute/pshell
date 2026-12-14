@@ -18,6 +18,7 @@ public class EncoderXml implements Encoder {
 
         try (ByteArrayOutputStream b = new ByteArrayOutputStream(); XMLEncoder e = new XMLEncoder(new BufferedOutputStream(b));) {
             e.writeObject(obj);
+            e.close();
             return b.toByteArray();
         } catch (Exception ex) {
             throw new IOException(ex);
