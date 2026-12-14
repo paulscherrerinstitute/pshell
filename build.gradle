@@ -1,6 +1,6 @@
 plugins {
     id("com.gradleup.shadow") version "8.3.8"
-    id("com.netflix.nebula.rpm") version "11.11.2"
+    id("com.netflix.nebula.rpm") version "13.0.2"
     id("maven-publish")
 }
 
@@ -15,8 +15,13 @@ allprojects {
    
     repositories {
         mavenCentral()
-        maven { url "https://maven.scijava.org/" }
-        maven { url 'https://www.jitpack.io' }
+        maven { url = uri("https://maven.jzy3d.org/releases/")}
+        maven { url = uri("https://jogamp.org/deployment/maven/")}
+        maven { url = uri("https://mvnrepository.com/artifact/cisd/base")}
+        maven { url = uri("https://maven.scijava.org/") }
+        maven { url = uri("https://www.jitpack.io") }
+        maven { url = uri("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies/")}  
+        maven { url = uri("https://maven.scijava.org/content/repositories/public/")}    
         maven { 
             credentials {
                 username = githubUser 
@@ -31,9 +36,8 @@ allprojects {
             }            
                 url = "https://maven.pkg.github.com/paulscherrerinstitute/bsread_java"
             }       
-        maven { url "https://maven.scijava.org/content/repositories/public/" }         
-        //maven { url "https://artifacts.psi.ch/artifactory/libs-snapshots-local/" }
-        maven { url "https://packages.jetbrains.team/maven/p/ij/intellij-dependencies/" }                 
+        //maven { url "https://artifacts.psi.ch/artifactory/libs-snapshots-local/" }        
+
     }
 }
 
@@ -181,7 +185,9 @@ subprojects {
                 //print(jar_file_name )
                 include jar_file_name                 
                 into 'lib'
-                fileMode 0644
+                filePermissions {
+                    unix('0644')
+                }
             }
 
             from('../scripts') {
@@ -200,7 +206,9 @@ subprojects {
                     "jar_file": jar_file_path,
                     "run_jvargs": run_jvargs
                 ])
-                fileMode 0755
+                filePermissions {
+                    unix('0755')
+                }
             }
 
             link(sys_bin + bin_file_name, app_path + '/bin/' + bin_file_name)   
@@ -208,88 +216,45 @@ subprojects {
         }
         createPublishingTask(project)
 
-        project.tasks.register('publishToGitea') {
+        project.tasks.register('publishRpmToGitea') {
             group = 'publishing'
             description = "Publishes ${project.name} RPM to Gitea"
             dependsOn project.tasks.named('rpm')
             doLast {
-                def giteaUser = project.providers.gradleProperty('giteaUser')
-                    .orElse(project.providers.environmentVariable('GITEA_USER'))
-                    .getOrNull()
-
-                def giteaToken = project.providers.gradleProperty('giteaToken')
-                    .orElse(project.providers.environmentVariable('GITEA_TOKEN'))
-                    .getOrNull()
-
-                def repositoryUrl = providers.gradleProperty('giteaRepoUrl')
-                    .orElse(providers.environmentVariable('GITEA_REPO_URL'))
-                    .get()
-
+                def giteaUser = project.providers.gradleProperty('giteaUser').orElse(project.providers.environmentVariable('GITEA_USER')).get()
+                def giteaToken = project.providers.gradleProperty('giteaToken').orElse(project.providers.environmentVariable('GITEA_TOKEN')).get()
+                def repositoryUrl = project.providers.gradleProperty('giteaRepoUrl').orElse(providers.environmentVariable('GITEA_REPO_URL')).get()
                 if (!giteaUser || !giteaToken || !repositoryUrl) {
-                    throw new GradleException(
-                        'Configure giteaUser and giteaToken and repositoryUrl in ' +
-                        '~/.gradle/gradle.properties or set GITEA_USER, ' +
-                        'GITEA_TOKEN and GITEA_REPO_URL environment variables.'
-                    )
-                }
-                def rpmFile = project.tasks.named('rpm')
-                    .get().archiveFile.get().asFile
-
-                if (!rpmFile.isFile()) {
-                    throw new GradleException(
-                        "RPM file not found: ${rpmFile}"
-                    )
+                    throw new GradleException('Configure giteaUser and giteaToken and repositoryUrl in ~/.gradle/gradle.properties or set GITEA_USER, GITEA_TOKEN and GITEA_REPO_URL environment variables.')
                 }
 
+                def rpmFile = project.tasks.named('rpm').get().archiveFile.get().asFile
+                if (!rpmFile.isFile()) {throw new GradleException("RPM file not found: ${rpmFile}")}
                 def credentials = "${giteaUser}:${giteaToken}"
-                def authHeader = 'Basic ' +
-                    java.util.Base64.encoder.encodeToString(
-                        credentials.getBytes(
-                            java.nio.charset.StandardCharsets.UTF_8
-                        )
-                    )
+                def authHeader = 'Basic ' +java.util.Base64.encoder.encodeToString(credentials.getBytes(java.nio.charset.StandardCharsets.UTF_8))
 
-                logger.lifecycle(
-                    "Publishing ${rpmFile.name} to Gitea..."
-                )
-                println (credentials)
+                logger.lifecycle("Publishing ${rpmFile.name} to Gitea...")
                 def connection = new URL(repositoryUrl).openConnection()
                 connection.setRequestMethod('PUT')
                 connection.setDoOutput(true)
                 connection.setConnectTimeout(15000)
                 connection.setReadTimeout(120000)
-                connection.setRequestProperty(
-                    'Authorization', authHeader
-                )
-                connection.setRequestProperty(
-                    'Content-Type', 'application/octet-stream'
-                )
+                connection.setRequestProperty('Authorization', authHeader)
+                connection.setRequestProperty('Content-Type', 'application/octet-stream')
                 connection.setFixedLengthStreamingMode(rpmFile.length())
-
                 try {
                     rpmFile.withInputStream { input ->
                         connection.outputStream.withCloseable { output ->
                             input.transferTo(output)
                         }
                     }
-
                     def status = connection.responseCode
-
                     if (status != 201) {
                         def errorStream = connection.errorStream
-                        def response = errorStream != null
-                            ? errorStream.getText('UTF-8')
-                            : connection.responseMessage
-
-                        throw new GradleException(
-                            "Failed to publish ${rpmFile.name}: " +
-                            "HTTP ${status}: ${response}"
-                        )
+                        def response = errorStream != null ? errorStream.getText('UTF-8') : connection.responseMessage
+                        throw new GradleException( "Failed to publish ${rpmFile.name}: HTTP ${status}: ${response}")
                     }
-
-                    logger.lifecycle(
-                        "Successfully published ${rpmFile.name} to Gitea."
-                    )
+                    logger.lifecycle("Successfully published ${rpmFile.name} to Gitea.")
                 } finally {
                     connection.disconnect()
                 }
