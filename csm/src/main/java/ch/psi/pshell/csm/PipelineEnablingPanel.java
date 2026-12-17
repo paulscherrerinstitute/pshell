@@ -87,7 +87,7 @@ public class PipelineEnablingPanel extends MonitoredPanel {
                 for (var instance : runningInstances.keySet()){
                     try{
                         var instanceConfig = (Map<String, Object>) runningInstances.get(instance).get("config");
-                        enabling.put(instance, (Boolean)instanceConfig.getOrDefault("enabled", true));
+                        enabling.put(instance, (Boolean)instanceConfig.getOrDefault("output_enabled", true));
                     } catch (Exception ex){
                         Logger.getLogger(PipelineEnablingPanel.class.getName()).log(Level.WARNING, null, ex);
                     }    
@@ -245,10 +245,10 @@ public class PipelineEnablingPanel extends MonitoredPanel {
                boolean enabled = (Boolean) model.getValueAt(i, ENABLED_COLUMN);
                 if (enabled!=this.enabled.get(i)){
                     String pipeline = (String) model.getValueAt(i, INSTANCE_COLUMN);
-                    Logger.getLogger(PipelineEnablingPanel.class.getName()).info("Setting pipelinbe " + pipeline + " enabling: " + enabled);
-                    client.setConfigValue(pipeline, "enabled", enabled );
+                    Logger.getLogger(PipelineEnablingPanel.class.getName()).info("Setting pipeline " + pipeline + " enabled: " + enabled);
+                    client.setConfigValue(pipeline, "output_enabled", enabled );
                     try{
-                        client.setInstanceConfigValue(pipeline, "enabled", enabled );
+                        client.setInstanceConfigValue(pipeline, "output_enabled", enabled );
                     } catch (Exception ex){
                         Logger.getLogger(PipelineEnablingPanel.class.getName()).log(Level.WARNING, null, ex);
                     }                    
