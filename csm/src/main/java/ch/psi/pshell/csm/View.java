@@ -33,6 +33,7 @@ public class View extends ch.psi.pshell.app.MainFrame {
         panelPipelines.setUrl(App.getPipelineServer());       
         panelDataBuffer.setUrl(App.getPipelineServer());          
         panelForwarding.setUrl(App.getCameraServer());          
+        panelPipelineEnabling.setUrl(App.getPipelineServer());          
         panelUserScripts.setUrl(App.getPipelineServer());       
         backgroundPanel.setUrl(App.getPipelineServer(), App.getCameraServer());
         
@@ -117,6 +118,7 @@ public class View extends ch.psi.pshell.app.MainFrame {
         panelDataBuffer = new ch.psi.pshell.csm.DataBufferPanel();
         panelImageBuffer = new ch.psi.pshell.csm.ImageBufferConfigPanel();
         panelForwarding = new ch.psi.pshell.csm.ForwardingPanel();
+        panelPipelineEnabling = new ch.psi.pshell.csm.PipelineEnablingPanel();
         jPanel4 = new javax.swing.JPanel();
         loggerPanel = new ch.psi.pshell.swing.LoggerPanel();
 
@@ -157,6 +159,7 @@ public class View extends ch.psi.pshell.app.MainFrame {
         dataBufferPane.addTab("Reconnection", panelDataBuffer);
         dataBufferPane.addTab("ImageBuffer Config", panelImageBuffer);
         dataBufferPane.addTab("Camera Forwarding", panelForwarding);
+        dataBufferPane.addTab("Pipeline Enabling", panelPipelineEnabling);
 
         tabPane.addTab("DataBuffer", dataBufferPane);
 
@@ -206,6 +209,7 @@ public class View extends ch.psi.pshell.app.MainFrame {
     private ch.psi.pshell.csm.DataBufferPanel panelDataBuffer;
     private ch.psi.pshell.csm.ForwardingPanel panelForwarding;
     private ch.psi.pshell.csm.ImageBufferConfigPanel panelImageBuffer;
+    private ch.psi.pshell.csm.PipelineEnablingPanel panelPipelineEnabling;
     private ch.psi.pshell.csm.PanelServer panelPipelines;
     private ch.psi.pshell.csm.PanelUserScripts panelUserScripts;
     private javax.swing.JTabbedPane tabPane;

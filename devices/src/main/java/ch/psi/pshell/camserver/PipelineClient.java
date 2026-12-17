@@ -50,6 +50,16 @@ public class PipelineClient extends InstanceManagerClient{
         return (List<String>) map.get("cameras");
     }
 
+    
+    public Map<String, Boolean> getEnabling() throws IOException {
+        WebTarget resource = client.target(prefix + "/enabling");
+        String json = resource.request().accept(MediaType.TEXT_HTML).get(String.class);
+        Map<String, Object> map = (Map) EncoderJson.decode(json, Map.class);
+        checkReturn(map);
+        return (Map<String, Boolean>) map.get("enabling");
+    }
+
+    
     /**
      * List existing pipelines.
      */

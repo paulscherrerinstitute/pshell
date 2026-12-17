@@ -21,13 +21,13 @@ import javax.swing.table.DefaultTableModel;
  */
 public class ForwardingPanel extends MonitoredPanel {
 
+    final int INSTANCE_COLUMN = 0;
     final int ENABLED_COLUMN = 3;
     ProxyClient proxy;
     final DefaultTableModel model;
     volatile boolean updating = false;
     volatile boolean edited = false;
-    final List<Boolean> enabled = new ArrayList<>();
-    Map<String, String> servers;
+    final List<Boolean> enabled = new ArrayList<>();    
     
     public ForwardingPanel() {
         initComponents();
@@ -66,7 +66,7 @@ public class ForwardingPanel extends MonitoredPanel {
             SwingUtilities.invokeLater(()->{updateButtons();});
             return;
         }        
-        buttonApply.setEnabled(!updating && edited && (enabled.size()>0));
+        buttonApply.setEnabled(!updating && edited && (enabled.size()>0) && changed());
     }
     
     Thread updateTable(){
@@ -84,19 +84,17 @@ public class ForwardingPanel extends MonitoredPanel {
                 Collections.sort(cameras);
                 SwingUtilities.invokeLater(()->{                                                
                     model.setNumRows(0);
-                    if (servers==null){
-                        servers = new HashMap<>();
-                        try{
-                            for (String server : config.keySet()){
-                                List<String> instances =(List<String>) ((Map<String, Object>)(((Map<String, Object>)config).get(server))).getOrDefault("instances", new ArrayList<>());
-                                String host = URI.create(server).getHost();                                
-                                for (String instance: instances){
-                                    var instanceName = instance.split(":", 2)[0];
-                                    servers.put(instanceName, host);
-                                }
+                    Map<String, String> servers = new HashMap<>();
+                    try{
+                        for (String server : config.keySet()){
+                            List<String> instances =(List<String>) ((Map<String, Object>)(((Map<String, Object>)config).get(server))).getOrDefault("instances", new ArrayList<>());
+                            String host = URI.create(server).getHost();                                
+                            for (String instance: instances){
+                                var instanceName = instance.split(":", 2)[0];
+                                servers.put(instanceName, host);
                             }
-                        } catch (Exception ex){
                         }
+                    } catch (Exception ex){
                     }
                     
                     for (String camera: cameras){
@@ -127,10 +125,18 @@ public class ForwardingPanel extends MonitoredPanel {
         
     @Override
     protected void onShow(){
-        servers = null;
         updateTable();
     }
     
+    
+    boolean changed(){
+        for (int i=0; i<model.getRowCount(); i++){
+            if ((Boolean) model.getValueAt(i, ENABLED_COLUMN)!=enabled.get(i)){             
+                return true;
+            }
+        }
+        return false;
+    }
     
     /**
      * This method is called from within the constructor to initialize the form.
@@ -145,6 +151,7 @@ public class ForwardingPanel extends MonitoredPanel {
         table = new javax.swing.JTable();
         buttonApply = new javax.swing.JButton();
 
+        table.setAutoCreateRowSorter(true);
         table.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -205,11 +212,13 @@ public class ForwardingPanel extends MonitoredPanel {
 
     private void buttonApplyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonApplyActionPerformed
         try{
+            updating = true;
+            updateButtons();            
             CameraClient client = new CameraClient(getUrl());   
             for (int i=0; i<model.getRowCount(); i++){
                 boolean enabled = (Boolean) model.getValueAt(i, ENABLED_COLUMN);
                 if (enabled!=this.enabled.get(i)){
-                    String camera = (String) model.getValueAt(i, 0);
+                    String camera = (String) model.getValueAt(i, INSTANCE_COLUMN);
                     Logger.getLogger(ForwardingPanel.class.getName()).info("Setting camera " + camera + " forwarding: " + enabled);
                     client.setConfigValue(camera, "forwarder_enabled", enabled );
                 }

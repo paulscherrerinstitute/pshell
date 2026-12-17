@@ -161,6 +161,15 @@
                 </Constraint>
               </Constraints>
             </Component>
+            <Component class="ch.psi.pshell.csm.PipelineEnablingPanel" name="panelPipelineEnabling">
+              <Constraints>
+                <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+                  <JTabbedPaneConstraints tabName="Pipeline Enabling">
+                    <Property name="tabTitle" type="java.lang.String" value="Pipeline Enabling"/>
+                  </JTabbedPaneConstraints>
+                </Constraint>
+              </Constraints>
+            </Component>
           </SubComponents>
         </Container>
         <Container class="javax.swing.JPanel" name="jPanel4">
